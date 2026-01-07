@@ -1,0 +1,399 @@
+#Options
+GenerateScanner = true
+GenerateParser = true
+Language = C++
+ScannerName = Lexico
+ParserName = Sintatico
+SemanticName = Semantico
+ScannerCaseSensitive = true
+ScannerTable = Full
+Input = String
+Parser = SLR
+#RegularDefinitions
+
+#Tokens
+: [\s\n\t\r]+
+
+KEY_INT: "int"
+KEY_FLOAT: "float"
+KEY_IF: "if"
+KEY_ELSIF: "elsif"
+KEY_ELSE: "else"
+KEY_ENTAO: "entao"
+KEY_SED: "se"
+KEY_SENAO: "senao"
+KEY_BOOL: "bool"
+KEY_CHAR: "char"
+KEY_TRUE: "true"
+KEY_FALSE: "false"
+KEY_STRING: "string"
+KEY_WHILE: "while"
+KEY_DO: "do"
+KEY_LONG: "long"
+KEY_DOUBLE: "double"
+KEY_FOR: "for"
+KEY_BREAK: "break"
+KEY_CASED: "case"
+KEY_RETURN: "return"
+KEY_CONST: "const"
+KEY_STATIC: "static"
+KEY_STRUCT: "struct"
+KEY_TYPEDEF: "typedef"
+KEY_SWITCH: "switch"
+KEY_CONTINUE: "continue"
+KEY_ENUM: "enum"
+KEY_VOID: "void"
+KEY_SIGNED: "signed"
+KEY_UNSIGNED: "unsigned"
+KEY_AUTO: "auto"
+KEY_REGISTER: "register"
+KEY_GOTO: "goto"
+KEY_SIZEOF: "sizeof"
+KEY_CLASS: "class"
+KEY_NAMESPACE: "namespace"
+KEY_TEMPLATE: "template"
+KEY_TYPENAME: "typename"
+KEY_PUBLIC: "public"
+KEY_PRIVATE: "private"
+KEY_PROTECTED: "protected"
+KEY_NEW: "new"
+KEY_DELETE: "delete"
+KEY_THIS: "this"
+KEY_TRY: "try"
+KEY_CATCH: "catch"
+KEY_FINAL: "final"
+KEY_USING: "using"
+KEY_NULLPTR: "nullptr"
+KEY_CIN: "cin"
+KEY_COUT: "cout"   
+KEY_VOID: void 
+
+//Delimitadores
+DELIM_PONTOVIRGULA:";"
+DELIM_VIRGULA: ","
+DELIM_PONTO: "."
+DELIM_COLCHETESE: "["
+DELIM_COLCHETESD: "]"
+DELIM_PARENTESESD: ")"
+DELIM_PARENTESESE: "("
+DELIM_CHAVEE: "{"
+DELIM_CHAVED: "}"
+
+//Operadores Aritmeticos
+OPA_SUM: "+"
+OPA_SUM1: "++"
+OPA_SUB: "-"
+OPA_SUB1: "--"
+OPA_MUL: "*"
+OPA_DIV: "/"
+OPA_MOD: "%"
+
+//Operadores Relacionais
+OPR_IGUAL: "=="
+OPR_DIFERENTE: "!="
+OPR_MAIOR_IGUAL: ">="
+OPR_MENOR_IGUAL: "<="
+OPR_MAIOR: ">"
+OPR_MENOR: "<"
+OPR_ATRIB: "="
+
+//Operadores Lógicos
+OPL_AND: "&&"
+OPL_OR: "||"
+OPL_DIFF: "!"
+
+//Operadores Bit a bit
+OPBB_DE: "<<"
+OPBB_DD: ">>"
+OPBB_AND: "&"
+OPBB_OR: "|"
+OPBB_NOT: "~"
+OPBB_XOR: "^"
+
+//Literais
+LIT_DECIMAIS:[0-9]+\.[0-9]+
+LIT_INTEIRO:[0-9]+
+STRING:\"[^\"]*\"
+HEXADECIMAL: 0[xX][0-9a-fA-F]+
+BINARIO: 0[bB][01]+ 
+CHAR: ['][^'][']
+
+ID: [a-zA-Z][a-zA-Z0-9_]* 
+
+//Comentarios  
+COMENT_LINHA: [/][/][^\n]* 
+COMENT_BLOCO: "/*"([^"*"]|["*"][^"/"])*"*/"
+#NonTerminals
+<programa>
+<lista_top>
+<top>
+<stmt_sem_decl>
+<chamada_func>
+<lista_arg>
+<arg>
+<decl_ou_func>
+<expr_indice>
+<tail_decl_ou_func>
+<decl>
+<tipo>
+<init_seq>
+<init_lista>
+<id_ou_vetor>
+<lista_ids>
+<id_ou_vetor_init>
+<lista_param>
+<param>
+<bloco>
+<lista_instr>
+<instr>
+<atribuicao>
+<destino_atr>
+<condicional>
+<repeticao>
+<atr_for>
+<for_init>
+<for_pos>
+<decl_for_init>
+<lista_ids_init>
+<entrada_saida>
+<lista_leituras>
+<lista_leituras_rest>
+<expressao>
+<expr_logica>
+<expr_logica_rest>
+<expr_bb_or>
+<expr_bb_or_rest>
+<expr_bb_xor>
+<expr_bb_xor_rest>
+<expr_bb_and>
+<expr_bb_and_rest>
+<incdec>
+<expr_rel>
+<expr_shift>
+<expr_shift_rest>
+<expr_rel_rest>
+<expr_arit>
+<expr_arit_rest>
+<expr_term>
+<expr_term_rest>
+<expr_unaria>
+<expr_fator>
+<acesso_vetor>
+<lista_saidas>
+#Grammar
+<programa> ::= <lista_top> | <programa> <lista_top> ;
+
+<lista_top> ::= <lista_top> <top>
+              | <top> ;
+
+<top> ::= <decl_ou_func>
+        | <stmt_sem_decl> ;
+
+<stmt_sem_decl> ::= <condicional>
+                  | <repeticao>
+                  | <entrada_saida>
+                  | <bloco>
+                  | <expressao> DELIM_PONTOVIRGULA
+                  | <chamada_func> DELIM_PONTOVIRGULA ;
+                  
+<chamada_func> ::= ID #20 DELIM_PARENTESESE #21 <lista_arg> DELIM_PARENTESESD #22
+                 | ID #20 DELIM_PARENTESESE #21 DELIM_PARENTESESD #22 ;
+
+<lista_arg> ::= <lista_arg> DELIM_VIRGULA <arg> #23
+              | <arg> #23 ;
+
+<arg> ::= <expressao>
+        | ID DELIM_COLCHETESE <expressao> DELIM_COLCHETESD ;
+
+<decl_ou_func> ::= 
+      <tipo> #1 ID #9 <tail_decl_ou_func>
+    | KEY_VOID #1 ID #9 DELIM_PARENTESESE #7 <lista_param> DELIM_PARENTESESD #8 <bloco>
+    | KEY_VOID #1 ID #9 DELIM_PARENTESESE #7 DELIM_PARENTESESD #8 <bloco> ;
+
+<expr_indice> ::= <expr_arit> ;
+
+<tail_decl_ou_func> ::=
+      DELIM_PARENTESESE #7 <lista_param> DELIM_PARENTESESD #8 <bloco>
+    | DELIM_PARENTESESE #7 DELIM_PARENTESESD #8 <bloco>
+    | DELIM_PONTOVIRGULA #3
+    | DELIM_VIRGULA <lista_ids> DELIM_PONTOVIRGULA #3
+    | DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD DELIM_PONTOVIRGULA #3
+    | DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD DELIM_VIRGULA <lista_ids> DELIM_PONTOVIRGULA #3 ;
+
+<decl> ::= <tipo> #1 <lista_ids> DELIM_PONTOVIRGULA #3
+         | <tipo> #1 <lista_ids> DELIM_PONTOVIRGULA #3 <decl> ;
+
+<tipo> ::= KEY_INT #1
+         | KEY_FLOAT #1
+         | KEY_CHAR #1
+         | KEY_STRING #1
+         | KEY_BOOL #1
+         | KEY_DOUBLE #1
+         | KEY_LONG #1 ;
+
+<init_seq> ::= <init_seq> DELIM_VIRGULA <expressao>
+             | <expressao> ;
+
+<init_lista> ::= DELIM_CHAVEE DELIM_CHAVED
+               | DELIM_CHAVEE <init_seq> DELIM_CHAVED ;
+
+<id_ou_vetor> ::= ID #2
+                | ID #2 OPR_ATRIB <expressao> #11
+                | ID #2 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD #10 
+                | ID #2 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD #10 OPR_ATRIB <init_lista> #12
+                | ID #2 DELIM_COLCHETESE DELIM_COLCHETESD #10 OPR_ATRIB <init_lista> #12 ;
+
+<lista_ids> ::= <lista_ids> DELIM_VIRGULA <id_ou_vetor>
+              | <id_ou_vetor> ;
+
+<id_ou_vetor_init> ::= ID #2
+                     | ID #2 OPR_ATRIB <expressao> #11
+                     | ID #2 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD #10 
+                     | ID #2 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD #10 OPR_ATRIB <init_lista> #12
+                     | ID #2 DELIM_COLCHETESE DELIM_COLCHETESD #10 OPR_ATRIB <init_lista> #12 ;
+
+<lista_param> ::= <lista_param> DELIM_VIRGULA <param>
+                | <param> ;
+
+<param> ::= <tipo> #1 ID #2
+           | <tipo> #1 ID #2 DELIM_COLCHETESE DELIM_COLCHETESD ;
+
+<bloco> ::= DELIM_CHAVEE #5 <lista_instr> DELIM_CHAVED #6 ;
+
+<lista_instr> ::= <lista_instr> <instr>
+                | <instr> ;
+
+<instr> ::= <decl>
+          | <condicional>
+          | <repeticao>
+          | <entrada_saida>
+          | <bloco>
+          | <atribuicao>
+          | <chamada_func> DELIM_PONTOVIRGULA
+          | <expressao> DELIM_PONTOVIRGULA ;
+
+<atribuicao> ::= <destino_atr> OPR_ATRIB <expressao> DELIM_PONTOVIRGULA ;
+
+<destino_atr> ::= ID #4
+                 | ID #4 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD ;
+
+<condicional> ::= KEY_IF DELIM_PARENTESESE <expr_logica> DELIM_PARENTESESD <bloco>
+                | KEY_IF DELIM_PARENTESESE <expr_logica> DELIM_PARENTESESD <bloco> KEY_ELSE <bloco> ;
+
+<repeticao> ::= KEY_WHILE DELIM_PARENTESESE <expr_logica> DELIM_PARENTESESD <bloco>
+              | KEY_FOR DELIM_PARENTESESE <for_init> DELIM_PONTOVIRGULA <expr_logica> DELIM_PONTOVIRGULA <for_pos> DELIM_PARENTESESD <bloco>
+              | KEY_DO <bloco> KEY_WHILE DELIM_PARENTESESE <expr_logica> DELIM_PARENTESESD DELIM_PONTOVIRGULA ;
+
+<atr_for> ::= <destino_atr> OPR_ATRIB <expressao> ;
+
+<for_init> ::= <decl_for_init>
+             | <atr_for>
+             | <expressao> ;
+
+<for_pos>  ::= <incdec> #4       
+             | <atr_for> ;    
+
+<decl_for_init> ::= <tipo> #1 <lista_ids_init> #3 ;
+
+<lista_ids_init> ::= <lista_ids_init> DELIM_VIRGULA <id_ou_vetor_init>
+                   | <id_ou_vetor_init> ;
+
+<id_ou_vetor_init> ::=
+      ID                         #2
+    | ID                         #2 OPR_ATRIB <expressao> #11
+    | ID                         #2 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD #10 ;
+
+<entrada_saida> ::= KEY_RETURN DELIM_PONTOVIRGULA
+                   | KEY_RETURN <expressao> DELIM_PONTOVIRGULA
+                   | KEY_CIN <lista_leituras> DELIM_PONTOVIRGULA
+                   | KEY_COUT <lista_saidas> DELIM_PONTOVIRGULA ;
+
+<lista_leituras> ::= OPBB_DD <destino_atr> <lista_leituras_rest> ;
+
+<lista_leituras_rest> ::= OPBB_DD <destino_atr> <lista_leituras_rest> | î;
+
+<expressao> ::= <expr_logica> ;
+
+<expr_logica> ::= <expr_bb_or> <expr_logica_rest> ;
+
+<expr_logica_rest> ::= OPL_OR  <expr_bb_or> <expr_logica_rest>
+                     | OPL_AND <expr_bb_or> <expr_logica_rest>
+                     | î ;
+
+<expr_bb_or> ::= <expr_bb_xor> <expr_bb_or_rest> ;
+
+<expr_bb_or_rest> ::= OPBB_OR <expr_bb_xor> <expr_bb_or_rest>
+                    | î ;
+                    
+<expr_bb_xor> ::= <expr_bb_and> <expr_bb_xor_rest> ;
+
+<expr_bb_xor_rest> ::= OPBB_XOR <expr_bb_and> <expr_bb_xor_rest>
+                     | î ;
+                     
+<expr_bb_and> ::= <expr_rel> <expr_bb_and_rest> ;
+
+<expr_bb_and_rest> ::= OPBB_AND <expr_rel> <expr_bb_and_rest>
+                     | î ;
+
+<incdec> ::= ID OPA_SUM1 #4
+           | ID OPA_SUB1 #4
+           | OPA_SUM1 ID #4
+           | OPA_SUB1 ID #4
+           | <acesso_vetor> OPA_SUM1    
+           | <acesso_vetor> OPA_SUB1   
+           | OPA_SUM1 <acesso_vetor>    
+           | OPA_SUB1 <acesso_vetor> ;
+
+
+<expr_rel> ::= <expr_shift> <expr_rel_rest> ;
+
+<expr_shift> ::= <expr_arit> <expr_shift_rest> ;
+
+<expr_shift_rest> ::= OPBB_DE <expr_arit> <expr_shift_rest>
+                    | OPBB_DD <expr_arit> <expr_shift_rest>
+                    | î ;
+
+<expr_rel_rest> ::= OPR_IGUAL        <expr_shift>
+                  | OPR_DIFERENTE    <expr_shift>
+                  | OPR_MAIOR        <expr_shift>
+                  | OPR_MENOR        <expr_shift>
+                  | OPR_MAIOR_IGUAL  <expr_shift>
+                  | OPR_MENOR_IGUAL  <expr_shift>
+                  | î ;
+
+<expr_arit> ::= <expr_term> <expr_arit_rest> ;
+
+<expr_arit_rest> ::= OPA_SUM <expr_term> <expr_arit_rest>
+                   | OPA_SUB <expr_term> <expr_arit_rest>
+                   | î;
+
+<expr_term> ::= <expr_unaria> <expr_term_rest> ;
+
+<expr_term_rest> ::= OPA_MUL <expr_unaria> <expr_term_rest>
+                   | OPA_DIV <expr_unaria> <expr_term_rest> 
+                   | OPA_MOD <expr_unaria> <expr_term_rest> | î;
+
+<expr_unaria> ::= <expr_fator>
+                | OPL_DIFF <expr_unaria>     
+                | OPA_SUB  <expr_unaria>   
+                | OPA_SUM  <expr_unaria>    
+                | OPBB_NOT <expr_unaria> ;   
+
+<expr_fator> ::= ID #4
+               | <acesso_vetor>
+               | <chamada_func>
+               | <incdec>
+               | LIT_INTEIRO
+               | LIT_DECIMAIS
+               | STRING
+               | CHAR
+               | KEY_TRUE
+               | KEY_FALSE
+               | HEXADECIMAL
+               | BINARIO
+               | DELIM_PARENTESESE <expressao> DELIM_PARENTESESD ;
+
+<acesso_vetor> ::= ID #4 DELIM_COLCHETESE <expr_indice> DELIM_COLCHETESD ;
+
+<lista_saidas> ::= OPBB_DE <expressao>
+                 | OPBB_DE <expressao> <lista_saidas> ;
